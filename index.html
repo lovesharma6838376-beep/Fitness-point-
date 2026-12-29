@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fitness Point Gym on Masani Bypass Link Road, Mathura. Strength training, cardio fitness, and personal guidance — train with purpose.">
+  <meta name="theme-color" content="#ef4035">
+  <title>Fitness Point | Train With Purpose — Mathura</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Announcement Strip -->
+  <div class="announcement-bar" id="announcementBar" role="region" aria-label="Gym announcement">
+    <div class="announcement-inner">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <p><strong>Fitness Point · Mathura</strong> — Enable alerts to get daily workout reminders &amp; gym updates.</p>
+      <button type="button" class="announcement-btn" id="announcementEnableBtn">Enable Alerts</button>
+    </div>
+    <button type="button" class="announcement-close" id="announcementCloseBtn" aria-label="Dismiss announcement">&times;</button>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#home" aria-label="Fitness Point home">
+      <span class="brand-mark" aria-hidden="true">FP</span>
+      <span class="brand-text">
+        <strong>FITNESS<span class="accent"> POINT</span></strong>
+        <small>TRAIN WITH PURPOSE</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="primaryNav" aria-label="Primary navigation">
+      <a href="#home" class="nav-link active">Home</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#tools" class="nav-link">BMI &amp; Alerts</a>
+      <a href="#plans" class="nav-link">Membership</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <a href="#contact" class="nav-cta">Join Now</a>
+    </nav>
+
+    <div class="header-actions">
+      <!-- Notification Bell -->
+      <div class="notif-wrapper" id="notifWrapper">
+        <button
+          type="button"
+          class="notif-bell-btn"
+          id="notifBellBtn"
+          aria-label="Open notifications"
+          aria-expanded="false"
+          aria-controls="notifPanel"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge" id="notifBadge" aria-live="polite">0</span>
+        </button>
+
+        <!-- Notification Center Dropdown -->
+        <aside class="notif-panel" id="notifPanel" aria-label="Notification center" hidden>
+          <div class="notif-panel-head">
+            <div>
+              <h3>NOTIFICATIONS</h3>
+              <p id="notifPermissionLabel">Browser alerts: checking...</p>
+            </div>
+            <div class="notif-head-actions">
+              <button type="button" class="text-btn" id="markAllReadBtn">Mark all read</button>
+              <button type="button" class="icon-close-btn" id="closeNotifPanelBtn" aria-label="Close notifications">&times;</button>
+            </div>
+          </div>
+
+          <div class="notif-controls">
+            <button type="button" class="notif-action-pill" id="toggleBrowserNotifBtn">
+              <span class="pill-dot" id="browserNotifDot" aria-hidden="true"></span>
+              <span id="browserNotifBtnText">Enable Browser Alerts</span>
+            </button>
+            <button type="button" class="notif-action-pill secondary" id="testNotifBtn">Send Test</button>
+            <button type="button" class="notif-action-pill icon-only" id="toggleSoundBtn" title="Toggle notification sound" aria-label="Toggle notification sound">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="soundIconOn">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="notif-reminder-bar">
+            <label for="quickReminderTime">Daily reminder</label>
+            <div class="notif-reminder-inputs">
+              <input type="time" id="quickReminderTime" value="07:00" aria-label="Daily workout reminder time">
+              <button type="button" class="mini-save-btn" id="saveQuickReminderBtn">Set</button>
+            </div>
+          </div>
+
+          <ul class="notif-list" id="notifList" aria-live="polite"></ul>
+
+          <div class="notif-panel-foot">
+            <button type="button" class="text-btn muted" id="clearAllNotifBtn">Clear history</button>
+            <a href="#tools" class="text-btn accent-link" id="notifManageLink">Reminder settings &rarr;</a>
+          </div>
+        </aside>
+      </div>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-grid-lines" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>FITNESS POINT · MASANI BYPASS LINK ROAD, MATHURA</span>
+        </div>
+
+        <h1>
+          BUILD YOUR<br>
+          <span class="accent">STRONGER</span> SELF.
+        </h1>
+
+        <p class="hero-copy">
+          A focused space to train, learn proper form, and make steady progress — one disciplined session at a time.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button-red" href="#plans">
+            <span>Explore Membership</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="button button-outline" href="#contact">Book an Enquiry</a>
+          <button type="button" class="button button-ghost" id="heroNotifBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span>Get Alerts</span>
+          </button>
+        </div>
+
+        <div class="hero-pillars" role="list">
+          <div class="pillar" role="listitem">
+            <b>01</b>
+            <span>SHOW UP CONSISTENTLY</span>
+          </div>
+          <div class="pillar" role="listitem">
+            <b>02</b>
+            <span>TRAIN WITH GOOD FORM</span>
+          </div>
+          <div class="pillar" role="listitem">
+            <b>03</b>
+            <span>TRACK EVERY MILESTONE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-side" aria-hidden="true">STRENGTH · DISCIPLINE · PROGRESS</div>
+      <a class="scroll-cue" href="#about" aria-label="Scroll to About section">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- Infinite Marquee Ticker -->
+    <section class="ticker" aria-label="Gym values">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>TRAIN SMART</span><i aria-hidden="true">&#10022;</i>
+          <span>STAY CONSISTENT</span><i aria-hidden="true">&#10022;</i>
+          <span>GET STRONGER</span><i aria-hidden="true">&#10022;</i>
+          <span>FITNESS FOR EVERY LEVEL</span><i aria-hidden="true">&#10022;</i>
+          <span>MASANI BYPASS · MATHURA</span><i aria-hidden="true">&#10022;</i>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <span>TRAIN SMART</span><i>&#10022;</i>
+          <span>STAY CONSISTENT</span><i>&#10022;</i>
+          <span>GET STRONGER</span><i>&#10022;</i>
+          <span>FITNESS FOR EVERY LEVEL</span><i>&#10022;</i>
+          <span>MASANI BYPASS · MATHURA</span><i>&#10022;</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section about" id="about">
+      <div class="container about-grid">
+        <div class="about-image reveal">
+          <div class="about-frame" aria-hidden="true"></div>
+          <img
+            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=85"
+            alt="Fitness Point gym training floor and equipment"
+            loading="lazy"
+          >
+          <div class="image-label">
+            <b>FITNESS</b>
+            <span>IS A DAILY JOURNEY</span>
+          </div>
+        </div>
+
+        <div class="about-copy reveal">
+          <p class="eyebrow"><span></span> WELCOME TO FITNESS POINT</p>
+          <h2>YOUR GOALS.<br><span class="accent">YOUR PACE.</span></h2>
+          <p class="lead-text">
+            Fitness Point is a dedicated space in Mathura to build healthy habits, grow stronger, and enjoy the process of training. Whether you are stepping into a gym for the first time or continuing your routine, we focus on steady, sustainable progress.
+          </p>
+
+          <div class="about-highlights">
+            <div class="highlight-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6 8v8"/><path d="M18 8v8"/><path d="M6 12h12"/></svg>
+              <div>
+                <strong>Structured Floor</strong>
+                <span>Resistance &amp; cardio zones</span>
+              </div>
+            </div>
+            <div class="highlight-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <div>
+                <strong>All Levels Welcome</strong>
+                <span>Beginner to experienced</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="owner-card">
+            <div class="owner-avatar" aria-hidden="true">SQ</div>
+            <div>
+              <small>GYM OWNER</small>
+              <strong>Suhan Qurshi</strong>
+              <span class="owner-sub">Masani Bypass Link Road, Mathura</span>
+            </div>
+          </div>
+
+          <a class="text-link" href="#contact">
+            COME TRAIN WITH US
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section services" id="services">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span></span> WHAT WE OFFER</p>
+            <h2>TRAINING THAT<br><span class="accent">MOVES YOU.</span></h2>
+          </div>
+          <p>Build a balanced routine that fits your schedule, energy, and long-term fitness goals.</p>
+        </div>
+
+        <div class="service-grid">
+          <article class="service-card reveal">
+            <span class="service-number">01</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6 8v8"/><path d="M18 8v8"/><path d="M6 12h12"/></svg>
+            </div>
+            <h3>STRENGTH TRAINING</h3>
+            <p>Build lean strength and muscle control through progressive resistance exercises and proper technique.</p>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-number">02</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>CARDIO FITNESS</h3>
+            <p>Improve heart health, stamina, and daily endurance with structured cardiovascular workouts.</p>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-number">03</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><path d="m16 11 2 2 4-4"/></svg>
+            </div>
+            <h3>PERSONAL GUIDANCE</h3>
+            <p>Learn equipment setup, safe movement patterns, and how to pace your sessions effectively.</p>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-number">04</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            </div>
+            <h3>MOBILITY &amp; WARM-UP</h3>
+            <p>Prepare joints and muscles before heavy work so you move better and recover with fewer aches.</p>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-number">05</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            </div>
+            <h3>BEGINNER ONBOARDING</h3>
+            <p>Start with confidence using simple weekly splits tailored to build consistency from week one.</p>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-number">06</span>
+            <div class="service-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3>WORKOUT REMINDERS</h3>
+            <p>Stay on schedule with customizable browser notifications and daily training nudges right from this site.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Tools: BMI Calculator & Smart Notification Scheduler -->
+    <section class="section tools-section" id="tools">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span></span> MEMBER TOOLS</p>
+            <h2>TRACK &amp; <span class="accent">STAY ALERT.</span></h2>
+          </div>
+          <p>Check your Body Mass Index and turn on smart workout reminders so you never miss a session.</p>
+        </div>
+
+        <div class="tools-grid">
+          <!-- BMI Calculator -->
+          <div class="tool-card reveal">
+            <div class="tool-card-head">
+              <span class="tool-tag">QUICK CALCULATOR</span>
+              <h3>BMI CHECKER</h3>
+              <p>Enter your height and weight for an instant estimate. Result will also appear in your notification panel.</p>
+            </div>
+
+            <form id="bmiForm" class="bmi-form" novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label for="bmiHeight">Height (cm)</label>
+                  <input type="number" id="bmiHeight" min="100" max="250" step="0.1" placeholder="e.g. 172" required>
+                </div>
+                <div class="field">
+                  <label for="bmiWeight">Weight (kg)</label>
+                  <input type="number" id="bmiWeight" min="25" max="250" step="0.1" placeholder="e.g. 68" required>
+                </div>
+              </div>
+              <button type="submit" class="button button-red full-width">Calculate BMI</button>
+            </form>
+
+            <div class="bmi-result" id="bmiResult" aria-live="polite">
+              <div class="bmi-score-row">
+                <div>
+                  <span class="bmi-label">YOUR BMI</span>
+                  <strong id="bmiValue">--</strong>
+                </div>
+                <span class="bmi-badge" id="bmiCategory">Enter details</span>
+              </div>
+              <div class="bmi-meter" aria-hidden="true">
+                <div class="bmi-meter-track">
+                  <span class="seg under"></span>
+                  <span class="seg normal"></span>
+                  <span class="seg over"></span>
+                  <span class="seg obese"></span>
+                </div>
+                <span class="bmi-pointer" id="bmiPointer" style="left: 0%;"></span>
+              </div>
+              <div class="bmi-scale" aria-hidden="true">
+                <span>&lt;18.5</span>
+                <span>18.5–24.9</span>
+                <span>25–29.9</span>
+                <span>30+</span>
+              </div>
+              <p class="bmi-note" id="bmiAdvice">BMI is a general screening indicator, not a medical diagnosis. Talk to a trainer or healthcare professional for personal guidance.</p>
+            </div>
+          </div>
+
+          <!-- Notification & Reminder Control Card -->
+          <div class="tool-card notification-card reveal">
+            <div class="tool-card-head">
+              <span class="tool-tag">LIVE ALERT SYSTEM</span>
+              <h3>WORKOUT NOTIFICATIONS</h3>
+              <p>Enable real browser notifications, customize your daily gym reminder time, and test alerts anytime.</p>
+            </div>
+
+            <div class="notif-status-box" id="notifStatusBox">
+              <span class="status-indicator" id="cardStatusDot" aria-hidden="true"></span>
+              <div>
+                <strong id="cardStatusTitle">Checking notification status...</strong>
+                <span id="cardStatusDesc">Works with in-app toasts on every browser and OS alerts when permitted.</span>
+              </div>
+            </div>
+
+            <div class="reminder-settings">
+              <div class="field-row">
+                <div class="field">
+                  <label for="reminderTimeInput">Daily Workout Time</label>
+                  <input type="time" id="reminderTimeInput" value="07:00">
+                </div>
+                <div class="field">
+                  <label for="reminderMessageInput">Reminder Note</label>
+                  <input type="text" id="reminderMessageInput" maxlength="80" placeholder="Time to hit Fitness Point!">
+                </div>
+              </div>
+
+              <label class="switch-row" for="reminderEnabledToggle">
+                <span>
+                  <strong>Daily reminder alert</strong>
+                  <small>Triggers automatically at your chosen time while this site is open.</small>
+                </span>
+                <span class="toggle-switch">
+                  <input type="checkbox" id="reminderEnabledToggle">
+                  <span class="slider" aria-hidden="true"></span>
+                </span>
+              </label>
+
+              <label class="switch-row" for="soundEnabledToggle">
+                <span>
+                  <strong>Notification chime</strong>
+                  <small>Plays a subtle sound when a new alert arrives.</small>
+                </span>
+                <span class="toggle-switch">
+                  <input type="checkbox" id="soundEnabledToggle" checked>
+                  <span class="slider" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="tool-actions">
+              <button type="button" class="button button-red" id="cardEnableAlertsBtn">Enable Browser Alerts</button>
+              <button type="button" class="button button-outline" id="cardTestAlertBtn">Send Test Notification</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mindset Quote Band -->
+    <section class="quote-band">
+      <div class="quote-overlay" aria-hidden="true"></div>
+      <div class="container quote-inner reveal">
+        <p class="eyebrow"><span></span> THE FITNESS POINT MINDSET <span></span></p>
+        <h2>CONSISTENCY BEATS<br><span class="accent">PERFECTION.</span></h2>
+        <p>Small, steady steps every single week create lasting change.</p>
+      </div>
+    </section>
+
+    <!-- Membership Plans Section -->
+    <section class="section plans" id="plans">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span></span> MEMBERSHIP</p>
+            <h2>MAKE ROOM<br><span class="accent">FOR FITNESS.</span></h2>
+          </div>
+          <p>Choose your preferred duration below. Selecting a plan pre-fills the enquiry form so you can confirm current fees directly.</p>
+        </div>
+
+        <div class="plan-grid">
+          <article class="plan-card reveal">
+            <p class="plan-tag">GET STARTED</p>
+            <h3>MONTHLY</h3>
+            <p class="plan-duration">1 month access</p>
+            <div class="plan-price">ASK FOR PRICE</div>
+            <ul class="plan-features">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Flexible short-term start</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Ideal for trying a new routine</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Confirm inclusions at gym desk</li>
+            </ul>
+            <a href="#contact" class="button button-outline plan-button" data-plan="Monthly membership">Select Monthly</a>
+          </article>
+
+          <article class="plan-card featured reveal">
+            <span class="featured-ribbon">POPULAR CHOICE</span>
+            <p class="plan-tag">KEEP THE MOMENTUM</p>
+            <h3>QUARTERLY</h3>
+            <p class="plan-duration">3 months access</p>
+            <div class="plan-price">ASK FOR PRICE</div>
+            <ul class="plan-features">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Great for building a solid habit</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Enough time to track real progress</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Confirm inclusions at gym desk</li>
+            </ul>
+            <a href="#contact" class="button button-red plan-button" data-plan="Quarterly membership">Select Quarterly</a>
+          </article>
+
+          <article class="plan-card reveal">
+            <p class="plan-tag">LONG-TERM ROUTINE</p>
+            <h3>YEARLY</h3>
+            <p class="plan-duration">12 months access</p>
+            <div class="plan-price">ASK FOR PRICE</div>
+            <ul class="plan-features">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Best for committed lifters</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Year-round consistency &amp; focus</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Confirm inclusions at gym desk</li>
+            </ul>
+            <a href="#contact" class="button button-outline plan-button" data-plan="Yearly membership">Select Yearly</a>
+          </article>
+        </div>
+
+        <p class="fine-print">All membership fees, timings, and inclusions are confirmed directly by Fitness Point, Mathura.</p>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-intro reveal">
+          <p class="eyebrow"><span></span> COMMON QUESTIONS</p>
+          <h2>GOOD TO<br><span class="accent">KNOW.</span></h2>
+          <p>Quick answers before you visit or send your membership enquiry.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>
+              <span>Can beginners join Fitness Point?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>Yes. Whether you are completely new to strength and cardio training or returning after a break, you can start at your own pace and ask for guidance on form and equipment.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>How do I check current membership fees and timings?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>Choose your preferred duration under Membership and submit the enquiry form below, or visit Fitness Point on Masani Bypass Link Road, Mathura to speak directly with the desk.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>How do notifications on this website work?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>Every action — such as selecting a plan, checking BMI, submitting an enquiry, or setting a daily workout reminder — triggers an in-app notification saved inside the bell icon. If you grant browser permission, you will also receive real OS/browser popup alerts.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Where is the gym located?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-body">
+              <p>Fitness Point is located on Masani Bypass Link Road, Mathura. Use the Google Maps link in the Contact section for directions.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <p class="eyebrow"><span></span> LET'S GET YOU STARTED</p>
+          <h2>YOUR NEXT<br><span class="accent">CHAPTER STARTS HERE.</span></h2>
+          <p class="lead-text">Have a question about membership, timings, or training? Fill out the enquiry form and you'll receive an instant confirmation alert.</p>
+
+          <div class="contact-cards">
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <small>LOCATION</small>
+                <strong>Masani Bypass Link Road, Mathura</strong>
+              </div>
+            </div>
+
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div>
+                <small>OWNER</small>
+                <strong>Suhan Qurshi</strong>
+              </div>
+            </div>
+          </div>
+
+          <a
+            class="map-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://www.google.com/maps/search/?api=1&query=Masani+Bypass+Link+Road%2C+Mathura"
+          >
+            <span>VIEW LOCATION ON GOOGLE MAPS</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+
+        <form class="enquiry-form reveal" id="enquiryForm" novalidate>
+          <div class="form-head">
+            <h3>MEMBERSHIP ENQUIRY</h3>
+            <p>Instant notification confirmation when submitted.</p>
+          </div>
+
+          <div class="field">
+            <label for="fullName">Your name <span class="req">*</span></label>
+            <input id="fullName" name="fullName" type="text" required autocomplete="name" placeholder="Enter your full name">
+            <span class="field-error" id="fullNameError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone number <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
+            <span class="field-error" id="phoneError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="membership">Interested in</label>
+            <select id="membership" name="membership">
+              <option value="General enquiry">General enquiry</option>
+              <option value="Monthly membership">Monthly membership</option>
+              <option value="Quarterly membership">Quarterly membership</option>
+              <option value="Yearly membership">Yearly membership</option>
+              <option value="Training information">Training information</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">Message (optional)</label>
+            <textarea id="message" name="message" rows="3" placeholder="Tell us your goals, preferred timing, or questions..."></textarea>
+          </div>
+
+          <div class="form-submit-row">
+            <button class="button button-red submit-button" type="submit" data-channel="auto">
+              <span>Send Enquiry</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+            <button class="button button-whatsapp" type="button" id="whatsappEnquiryBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>WhatsApp</span>
+            </button>
+          </div>
+
+          <p class="form-note" id="formNote">Enquiries are sent directly to Fitness Point email with an instant notification confirmation.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Multi-Column Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a class="brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">FP</span>
+          <span class="brand-text">
+            <strong>FITNESS<span class="accent"> POINT</span></strong>
+            <small>TRAIN WITH PURPOSE</small>
+          </span>
+        </a>
+        <p>Focused strength, cardio, and personal fitness training on Masani Bypass Link Road, Mathura.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>NAVIGATE</h4>
+        <a href="#home">Home</a>
+        <a href="#about">About Gym</a>
+        <a href="#services">Training Services</a>
+        <a href="#plans">Membership Plans</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>TOOLS &amp; INFO</h4>
+        <a href="#tools">BMI Calculator</a>
+        <a href="#tools">Workout Alerts</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Send Enquiry</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>VISIT US</h4>
+        <p class="footer-address">Masani Bypass Link Road<br>Mathura, Uttar Pradesh</p>
+        <p class="footer-owner">Owner: <strong>Suhan Qurshi</strong></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year"></span> Fitness Point, Mathura. All rights reserved.</p>
+      <a href="#home" class="back-top">BACK TO TOP &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" class="floating-top" id="floatingTopBtn" aria-label="Scroll back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" role="region" aria-label="Notifications" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
