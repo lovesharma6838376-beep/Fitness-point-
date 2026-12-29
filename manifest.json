@@ -1,0 +1,17 @@
+{
+  "name": "Fitness Point — Train With Purpose",
+  "short_name": "Fitness Point",
+  "description": "Fitness Point Gym, Masani Bypass Link Road, Mathura.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0b0d",
+  "theme_color": "#ef4035",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
