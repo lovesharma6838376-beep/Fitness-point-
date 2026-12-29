@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="24" fill="#101012"/>
+  <rect x="8" y="8" width="112" height="112" rx="18" fill="none" stroke="#ef4035" stroke-width="4" stroke-opacity="0.35"/>
+  <g transform="skewX(-8) translate(12, 0)">
+    <rect x="20" y="28" width="88" height="72" rx="10" fill="#ef4035"/>
+    <text x="64" y="81" text-anchor="middle" fill="#ffffff" font-family="Arial Black, Impact, sans-serif" font-size="48" font-weight="900" letter-spacing="-2">FP</text>
+  </g>
+</svg>
