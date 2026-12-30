@@ -6,10 +6,10 @@
 /**
  * OWNER CONFIGURATION
  * Update these values before publishing the website publicly.
- * - gymEmail: Email where membership enquiries are sent (e.g. "fitnesspoint@gmail.com")
+ * - web3formsKey: Access key from https://web3forms.com for instant direct Gmail delivery
+ *   (no activation link needed; works on GitHub Pages, Netlify, localhost & file://).
+ * - gymEmail: Fallback email address for 1-click Gmail Web / Mail App buttons.
  * - whatsappNumber: Country code + number, digits only (e.g. "919876543210")
- * - formEndpoint: Optional HTTPS form endpoint (e.g. "https://formsubmit.co/ajax/your@email.com")
- *   so enquiries arrive silently in your email inbox with zero email-app popup.
  */
 const SITE_CONFIG = {
   gymName: 'Fitness Point',
@@ -17,7 +17,8 @@ const SITE_CONFIG = {
   owner: 'Suhan Qurshi',
   gymEmail: 'lovesharma895451@gmail.com',
   whatsappNumber: '',
-  formEndpoint: 'https://formsubmit.co/ajax/lovesharma895451@gmail.com'
+  web3formsKey: '8adcab5c-0a12-4409-a06e-56c6b98346b2',
+  formEndpoint: 'https://api.web3forms.com/submit'
 };
 
 const STORAGE_KEYS = {
@@ -924,7 +925,7 @@ bmiForm.addEventListener('submit', event => {
 });
 
 /* ==========================================================================
-   Enquiry Form Validation, Email/FormSubmit & WhatsApp Dispatch
+   Enquiry Form Validation, Web3Forms Email & WhatsApp Dispatch
    ========================================================================== */
 function validateEnquiry() {
   const nameInput = document.getElementById('fullName');
@@ -1033,19 +1034,20 @@ enquiryForm.addEventListener('submit', async event => {
   setFormStatus('info', 'Sending your enquiry...', 'Please wait a moment while we deliver your message.');
 
   try {
-    // 1. If hosted on HTTP/HTTPS and a form endpoint is configured, POST directly
-    const isWebOrigin = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-    if (SITE_CONFIG.formEndpoint && isWebOrigin) {
+    // 1. Send directly via Web3Forms API (instant Gmail delivery — no activation link required)
+    if (SITE_CONFIG.web3formsKey && SITE_CONFIG.formEndpoint) {
       const response = await fetch(SITE_CONFIG.formEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          _subject: `${SITE_CONFIG.gymName} — New Membership Enquiry`,
+          access_key: SITE_CONFIG.web3formsKey,
+          subject: `${SITE_CONFIG.gymName} — New Membership Enquiry (${data.fullName})`,
+          from_name: `${SITE_CONFIG.gymName} Website`,
           name: data.fullName,
           phone: data.phone,
           membership: data.membership,
           message: data.message,
-          gym: SITE_CONFIG.location
+          gym_location: SITE_CONFIG.location
         })
       });
 
@@ -1055,15 +1057,12 @@ enquiryForm.addEventListener('submit', async event => {
       if (!isSuccess) {
         const msg = (result && result.message)
           ? result.message
-          : 'Direct email endpoint needs activation or could not send right now.';
-        const needsActivation = /activat/i.test(msg);
+          : 'Could not deliver via Web3Forms right now.';
 
         setFormStatus(
           'warning',
-          needsActivation ? 'One-Time Email Activation Needed' : 'Direct Send Unavailable — Use Gmail Below',
-          needsActivation
-            ? `FormSubmit sent an activation link to ${SITE_CONFIG.gymEmail}. Open your inbox (check Spam too) and click "Activate Form". Until then, tap below to send directly via Gmail.`
-            : `${msg} You can still send your enquiry in 1 click using Gmail below.`,
+          'Direct Send Unavailable — Use Gmail Below',
+          `${msg} You can still send your enquiry in 1 click using Gmail below.`,
           links
             ? [
                 { label: 'Send via Gmail Web ↗', href: links.gmailUrl, newTab: true },
@@ -1073,11 +1072,9 @@ enquiryForm.addEventListener('submit', async event => {
         );
 
         notify({
-          type: 'reminder',
-          title: needsActivation ? 'Activate FormSubmit Email' : 'Use 1-Click Gmail Send',
-          message: needsActivation
-            ? `Confirm the activation email in ${SITE_CONFIG.gymEmail}, or click "Send via Gmail Web" in the form.`
-            : 'Click "Send via Gmail Web" inside the form to deliver your enquiry immediately.',
+          type: 'error',
+          title: 'Use 1-Click Gmail Send',
+          message: 'Click "Send via Gmail Web" inside the form to deliver your enquiry immediately.',
           save: true,
           desktop: true,
           duration: 7000
@@ -1088,12 +1085,12 @@ enquiryForm.addEventListener('submit', async event => {
       setFormStatus(
         'success',
         `Enquiry Sent Successfully, ${data.fullName}!`,
-        `Your ${data.membership.toLowerCase()} enquiry has been delivered to ${SITE_CONFIG.gymName} (${SITE_CONFIG.gymEmail}).`
+        `Your ${data.membership.toLowerCase()} enquiry has been delivered straight to ${SITE_CONFIG.gymName} (${SITE_CONFIG.gymEmail}). We will contact you soon!`
       );
       notify({
         type: 'success',
         title: 'Enquiry Sent Successfully!',
-        message: `Thanks ${data.fullName}! Your ${data.membership.toLowerCase()} enquiry has been sent to ${SITE_CONFIG.gymName}.`,
+        message: `Thanks ${data.fullName}! Your ${data.membership.toLowerCase()} enquiry has been delivered to ${SITE_CONFIG.gymName}.`,
         save: true,
         desktop: true,
         duration: 6000
@@ -1103,12 +1100,12 @@ enquiryForm.addEventListener('submit', async event => {
       return;
     }
 
-    // 2. Opened locally via file:// (browsers block direct FormSubmit POST from file://)
+    // 2. Fallback if no Web3Forms key is configured
     if (SITE_CONFIG.gymEmail && links) {
       setFormStatus(
         'warning',
         'Ready to Send — Choose Gmail or Mail App',
-        `Enquiry saved in your notification bell! Because this page is opened locally from your computer, click below to send it to ${SITE_CONFIG.gymEmail}. (When hosted on GitHub Pages HTTPS, it sends automatically!)`,
+        `Enquiry saved in your notification bell! Click below to send it to ${SITE_CONFIG.gymEmail}.`,
         [
           { label: 'Send via Gmail Web ↗', href: links.gmailUrl, newTab: true },
           { label: 'Open Mail App', href: links.mailtoUrl, secondary: true }
