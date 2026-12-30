@@ -2,7 +2,7 @@
    FITNESS POINT — SERVICE WORKER (PWA + Offline + Mobile Notifications)
    ========================================================================== */
 
-const CACHE_NAME = 'fitness-point-v2';
+const CACHE_NAME = 'fitness-point-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -51,7 +51,11 @@ self.addEventListener('fetch', event => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
+      .catch(() =>
+        caches
+          .match(request, { ignoreSearch: true })
+          .then(cached => cached || caches.match('./index.html'))
+      )
   );
 });
 
