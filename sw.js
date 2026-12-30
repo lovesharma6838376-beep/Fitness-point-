@@ -2,7 +2,7 @@
    FITNESS POINT — SERVICE WORKER (PWA + Offline + Mobile Notifications)
    ========================================================================== */
 
-const CACHE_NAME = 'fitness-point-v3';
+const CACHE_NAME = 'fitness-point-v4';
 const APP_SHELL = [
   './',
   './index.html',
