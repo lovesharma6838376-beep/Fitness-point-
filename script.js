@@ -100,6 +100,8 @@ if (!Array.isArray(notifications)) {
 
 let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.settings, {}) };
 let audioCtx = null;
+let swRegistration = null;
+let deferredInstallPrompt = null;
 
 /* ==========================================================================
    DOM References
@@ -148,9 +150,25 @@ const cardTestAlertBtn = document.getElementById('cardTestAlertBtn');
 
 // BMI & Form
 const bmiForm = document.getElementById('bmiForm');
+const unitCmBtn = document.getElementById('unitCmBtn');
+const unitFtBtn = document.getElementById('unitFtBtn');
+const heightCmRow = document.getElementById('heightCmRow');
+const heightFtRow = document.getElementById('heightFtRow');
+const bmiHeightInput = document.getElementById('bmiHeight');
+const bmiFeetInput = document.getElementById('bmiFeet');
+const bmiInchesInput = document.getElementById('bmiInches');
+const bmiWeightInput = document.getElementById('bmiWeight');
+const bmiError = document.getElementById('bmiError');
+const bmiResultBox = document.getElementById('bmiResult');
+let bmiUnit = 'cm';
+
 const enquiryForm = document.getElementById('enquiryForm');
 const whatsappEnquiryBtn = document.getElementById('whatsappEnquiryBtn');
 const formNote = document.getElementById('formNote');
+const formStatusBanner = document.getElementById('formStatusBanner');
+const formStatusTitle = document.getElementById('formStatusTitle');
+const formStatusMessage = document.getElementById('formStatusMessage');
+const formStatusActions = document.getElementById('formStatusActions');
 
 /* ==========================================================================
    Subtle Notification Chime (Web Audio API)
@@ -192,13 +210,21 @@ function getBrowserPermission() {
 
 function showBrowserNotification(title, message) {
   if (getBrowserPermission() !== 'granted') return false;
+  const options = {
+    body: message,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: 'fitness-point-alert'
+  };
+
+  // Prefer Service Worker notification API (required for reliable mobile Android Chrome alerts)
+  if (swRegistration && typeof swRegistration.showNotification === 'function') {
+    swRegistration.showNotification(title, options).catch(() => {});
+    return true;
+  }
+
   try {
-    const notification = new Notification(title, {
-      body: message,
-      icon: './favicon.svg',
-      badge: './favicon.svg',
-      tag: 'fitness-point-alert'
-    });
+    const notification = new Notification(title, options);
     notification.onclick = () => {
       window.focus();
       notification.close();
@@ -675,36 +701,48 @@ function handleScroll() {
 window.addEventListener('scroll', handleScroll, { passive: true });
 floatingTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-// Scroll reveal animation
-const revealObserver = new IntersectionObserver(
-  entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.12 }
-);
+// Scroll reveal animation (with safe fallback so sections never stay hidden)
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('js-anim');
+  const revealObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+  );
 
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Safety fallback: reveal all sections after 1.6s even if observer didn't trigger
+  setTimeout(() => {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+  }, 1600);
+} else {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+}
 
 // Active nav tracking
-const sectionObserver = new IntersectionObserver(
-  entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const id = entry.target.getAttribute('id');
-      navLinks.forEach(link => {
-        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+if ('IntersectionObserver' in window) {
+  const sectionObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.getAttribute('id');
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+        });
       });
-    });
-  },
-  { rootMargin: '-40% 0px -50% 0px' }
-);
+    },
+    { rootMargin: '-40% 0px -50% 0px' }
+  );
 
-document.querySelectorAll('main section[id]').forEach(sec => sectionObserver.observe(sec));
+  document.querySelectorAll('main section[id]').forEach(sec => sectionObserver.observe(sec));
+}
 
 /* ==========================================================================
    Membership Plan Selection
@@ -730,18 +768,107 @@ document.querySelectorAll('[data-plan]').forEach(button => {
 });
 
 /* ==========================================================================
-   Interactive BMI Calculator
+   Interactive BMI Calculator (Supports CM and Feet/Inches)
    ========================================================================== */
+function setBmiUnit(unit) {
+  bmiUnit = unit;
+  unitCmBtn.classList.toggle('active', unit === 'cm');
+  unitFtBtn.classList.toggle('active', unit === 'ft');
+
+  const weightField = bmiWeightInput.closest('.field');
+  if (unit === 'cm') {
+    heightFtRow.classList.add('hidden');
+    heightCmRow.classList.remove('hidden');
+    heightCmRow.appendChild(weightField);
+  } else {
+    heightCmRow.classList.add('hidden');
+    heightFtRow.classList.remove('hidden');
+    // Put weight input in its own full-width row below feet/inches
+    bmiForm.insertBefore(weightField, bmiError);
+  }
+  bmiError.textContent = '';
+}
+
+unitCmBtn.addEventListener('click', () => setBmiUnit('cm'));
+unitFtBtn.addEventListener('click', () => setBmiUnit('ft'));
+
+[bmiHeightInput, bmiFeetInput, bmiInchesInput, bmiWeightInput].forEach(el => {
+  el.addEventListener('input', () => {
+    bmiError.textContent = '';
+  });
+});
+
 bmiForm.addEventListener('submit', event => {
   event.preventDefault();
-  const heightCm = parseFloat(document.getElementById('bmiHeight').value);
-  const weightKg = parseFloat(document.getElementById('bmiWeight').value);
+  bmiError.textContent = '';
 
-  if (!heightCm || !weightKg || heightCm < 100 || heightCm > 250 || weightKg < 25 || weightKg > 250) {
+  const weightKg = parseFloat(bmiWeightInput.value);
+  let heightCm = 0;
+
+  if (bmiUnit === 'cm') {
+    const rawH = parseFloat(bmiHeightInput.value);
+    if (!Number.isFinite(rawH) || rawH <= 0) {
+      bmiError.textContent = 'Please enter your height in cm (example: 172).';
+      bmiHeightInput.focus();
+      notify({
+        type: 'error',
+        title: 'Enter Height in CM',
+        message: 'Example: 172 cm. Or switch to "Feet & Inches" above.',
+        save: false,
+        desktop: false
+      });
+      return;
+    }
+    // Helpful catch if user accidentally entered feet like 5.8 in cm box
+    if (rawH >= 3 && rawH < 9) {
+      bmiError.textContent = 'Looks like feet! Switch to "Feet & Inches" tab above or enter cm (example: 172).';
+      notify({
+        type: 'info',
+        title: 'Height Looks Like Feet',
+        message: 'Tap "Feet & Inches" above to enter height like 5 ft 8 in.',
+        save: false,
+        desktop: false
+      });
+      return;
+    }
+    heightCm = rawH;
+  } else {
+    const feet = parseFloat(bmiFeetInput.value);
+    const inches = parseFloat(bmiInchesInput.value || '0');
+    if (!Number.isFinite(feet) || feet < 3 || feet > 8 || !Number.isFinite(inches) || inches < 0 || inches >= 12) {
+      bmiError.textContent = 'Please enter valid height (feet: 3–8, inches: 0–11).';
+      bmiFeetInput.focus();
+      notify({
+        type: 'error',
+        title: 'Check Feet & Inches',
+        message: 'Enter feet between 3–8 and inches between 0–11 (example: 5 ft 8 in).',
+        save: false,
+        desktop: false
+      });
+      return;
+    }
+    heightCm = (feet * 12 + inches) * 2.54;
+  }
+
+  if (heightCm < 90 || heightCm > 250) {
+    bmiError.textContent = 'Height must be between 90 cm and 250 cm.';
     notify({
       type: 'error',
-      title: 'Check BMI Inputs',
-      message: 'Please enter a height between 100–250 cm and weight between 25–250 kg.',
+      title: 'Check Height Value',
+      message: 'Please enter a valid height between 90–250 cm.',
+      save: false,
+      desktop: false
+    });
+    return;
+  }
+
+  if (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 250) {
+    bmiError.textContent = 'Please enter a valid weight in kg (between 20 and 250).';
+    bmiWeightInput.focus();
+    notify({
+      type: 'error',
+      title: 'Check Weight Value',
+      message: 'Please enter weight between 20 kg and 250 kg (example: 68).',
       save: false,
       desktop: false
     });
@@ -781,10 +908,16 @@ bmiForm.addEventListener('submit', event => {
   const pct = ((clamped - 10) / 30) * 100;
   document.getElementById('bmiPointer').style.left = `${pct}%`;
 
+  // Highlight result card visibly
+  bmiResultBox.classList.remove('updated');
+  void bmiResultBox.offsetWidth;
+  bmiResultBox.classList.add('updated');
+  setTimeout(() => bmiResultBox.classList.remove('updated'), 2400);
+
   notify({
     type: 'success',
     title: `BMI Result: ${bmiFixed} (${category})`,
-    message: 'Saved to your notification panel for quick reference.',
+    message: `Height ${Math.round(heightCm)} cm, Weight ${weightKg} kg — saved in your notification bell.`,
     save: true,
     desktop: true
   });
@@ -844,9 +977,41 @@ function buildEnquiryText(data) {
   );
 }
 
+function setFormStatus(type, title, message, actions = []) {
+  formStatusBanner.className = `form-status-banner ${type}`;
+  formStatusTitle.textContent = title;
+  formStatusMessage.textContent = message;
+  formStatusActions.replaceChildren();
+  actions.forEach(({ label, href, secondary, newTab }) => {
+    const a = document.createElement('a');
+    a.className = `status-action-btn${secondary ? ' secondary' : ''}`;
+    a.textContent = label;
+    a.href = href;
+    if (newTab) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    formStatusActions.appendChild(a);
+  });
+}
+
+function buildEmailLinks(data) {
+  const subject = encodeURIComponent(`${SITE_CONFIG.gymName} — Membership Enquiry (${data.fullName})`);
+  const body = encodeURIComponent(buildEnquiryText(data));
+  return {
+    gmailUrl: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_CONFIG.gymEmail)}&su=${subject}&body=${body}`,
+    mailtoUrl: `mailto:${SITE_CONFIG.gymEmail}?subject=${subject}&body=${body}`
+  };
+}
+
 enquiryForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (!validateEnquiry()) {
+    setFormStatus(
+      'error',
+      'Please complete required fields',
+      'Enter your full name and a valid 10-digit mobile number.'
+    );
     notify({
       type: 'error',
       title: 'Please Check Form Details',
@@ -859,7 +1024,13 @@ enquiryForm.addEventListener('submit', async event => {
 
   const data = getEnquiryData();
   const submitBtn = enquiryForm.querySelector('.submit-button');
+  const submitSpan = submitBtn.querySelector('span');
+  const originalLabel = submitSpan ? submitSpan.textContent : 'Send Enquiry';
+  const links = SITE_CONFIG.gymEmail ? buildEmailLinks(data) : null;
+
   submitBtn.disabled = true;
+  if (submitSpan) submitSpan.textContent = 'Sending...';
+  setFormStatus('info', 'Sending your enquiry...', 'Please wait a moment while we deliver your message.');
 
   try {
     // 1. If hosted on HTTP/HTTPS and a form endpoint is configured, POST directly
@@ -877,61 +1048,122 @@ enquiryForm.addEventListener('submit', async event => {
           gym: SITE_CONFIG.location
         })
       });
-      if (!response.ok) throw new Error('Submission failed');
 
+      const result = await response.json().catch(() => ({}));
+      const isSuccess = response.ok && (result.success === true || result.success === 'true');
+
+      if (!isSuccess) {
+        const msg = (result && result.message)
+          ? result.message
+          : 'Direct email endpoint needs activation or could not send right now.';
+        const needsActivation = /activat/i.test(msg);
+
+        setFormStatus(
+          'warning',
+          needsActivation ? 'One-Time Email Activation Needed' : 'Direct Send Unavailable — Use Gmail Below',
+          needsActivation
+            ? `FormSubmit sent an activation link to ${SITE_CONFIG.gymEmail}. Open your inbox (check Spam too) and click "Activate Form". Until then, tap below to send directly via Gmail.`
+            : `${msg} You can still send your enquiry in 1 click using Gmail below.`,
+          links
+            ? [
+                { label: 'Send via Gmail Web ↗', href: links.gmailUrl, newTab: true },
+                { label: 'Open Mail App', href: links.mailtoUrl, secondary: true }
+              ]
+            : []
+        );
+
+        notify({
+          type: 'reminder',
+          title: needsActivation ? 'Activate FormSubmit Email' : 'Use 1-Click Gmail Send',
+          message: needsActivation
+            ? `Confirm the activation email in ${SITE_CONFIG.gymEmail}, or click "Send via Gmail Web" in the form.`
+            : 'Click "Send via Gmail Web" inside the form to deliver your enquiry immediately.',
+          save: true,
+          desktop: true,
+          duration: 7000
+        });
+        return;
+      }
+
+      setFormStatus(
+        'success',
+        `Enquiry Sent Successfully, ${data.fullName}!`,
+        `Your ${data.membership.toLowerCase()} enquiry has been delivered to ${SITE_CONFIG.gymName} (${SITE_CONFIG.gymEmail}).`
+      );
       notify({
         type: 'success',
         title: 'Enquiry Sent Successfully!',
-        message: `Thanks ${data.fullName}! Your ${data.membership.toLowerCase()} enquiry has been delivered to ${SITE_CONFIG.gymName}.`,
+        message: `Thanks ${data.fullName}! Your ${data.membership.toLowerCase()} enquiry has been sent to ${SITE_CONFIG.gymName}.`,
         save: true,
-        desktop: true
+        desktop: true,
+        duration: 6000
       });
-      formNote.textContent = `Thank you, ${data.fullName}! Your enquiry was delivered to ${SITE_CONFIG.gymName}.`;
+      formNote.textContent = `Last enquiry sent by ${data.fullName} (${data.membership}).`;
       enquiryForm.reset();
       return;
     }
 
-    // 2. Local file:// fallback or email-only mode: open pre-filled email draft
-    if (SITE_CONFIG.gymEmail) {
-      const subject = encodeURIComponent(`${SITE_CONFIG.gymName} — Membership Enquiry`);
-      const body = encodeURIComponent(buildEnquiryText(data));
-      window.location.href = `mailto:${SITE_CONFIG.gymEmail}?subject=${subject}&body=${body}`;
+    // 2. Opened locally via file:// (browsers block direct FormSubmit POST from file://)
+    if (SITE_CONFIG.gymEmail && links) {
+      setFormStatus(
+        'warning',
+        'Ready to Send — Choose Gmail or Mail App',
+        `Enquiry saved in your notification bell! Because this page is opened locally from your computer, click below to send it to ${SITE_CONFIG.gymEmail}. (When hosted on GitHub Pages HTTPS, it sends automatically!)`,
+        [
+          { label: 'Send via Gmail Web ↗', href: links.gmailUrl, newTab: true },
+          { label: 'Open Mail App', href: links.mailtoUrl, secondary: true }
+        ]
+      );
       notify({
         type: 'success',
-        title: 'Enquiry Draft Prepared',
-        message: isWebOrigin
-          ? `Thanks ${data.fullName}! Your email app is opening with your ${data.membership.toLowerCase()} request.`
-          : `Opened email draft for ${SITE_CONFIG.gymEmail}. Host the site on Netlify/GitHub Pages for direct inbox sending.`,
+        title: `Enquiry Ready: ${data.fullName}`,
+        message: `Saved in notification bell! Click "Send via Gmail Web" to email ${SITE_CONFIG.gymEmail}.`,
         save: true,
-        desktop: true
+        desktop: true,
+        duration: 7000
       });
-      formNote.textContent = isWebOrigin
-        ? 'Your email app should open with your enquiry ready to send.'
-        : 'Email draft opened! When hosted on Netlify/GitHub Pages (HTTPS), enquiries will go directly to Gmail automatically.';
+      formNote.textContent = `Enquiry prepared for ${SITE_CONFIG.gymEmail}.`;
       return;
     }
 
-    // 3. Fallback when owner has not yet added email/endpoint in SITE_CONFIG
+    // 3. Fallback when owner has not configured email
+    setFormStatus(
+      'success',
+      `Enquiry Recorded: ${data.fullName}`,
+      `${data.membership} enquiry saved in your notification bell.`
+    );
     notify({
       type: 'success',
       title: `Enquiry Recorded: ${data.fullName}`,
-      message: `${data.membership} request saved in your notification bell. Add gymEmail or formEndpoint in script.js to receive owner alerts.`,
+      message: `${data.membership} request saved in your notification bell.`,
       save: true,
       desktop: true,
-      duration: 6500
+      duration: 6000
     });
-    formNote.textContent = 'Saved locally in your notification bell! Add gymEmail, formEndpoint, or whatsappNumber in script.js to send enquiries directly to the gym.';
     enquiryForm.reset();
   } catch {
+    setFormStatus(
+      'error',
+      'Could Not Connect — Send via Gmail Below',
+      `Direct sending failed (check internet or ad-blocker). Your enquiry is saved in the notification bell — tap below to send directly to ${SITE_CONFIG.gymEmail}.`,
+      links
+        ? [
+            { label: 'Send via Gmail Web ↗', href: links.gmailUrl, newTab: true },
+            { label: 'Open Mail App', href: links.mailtoUrl, secondary: true }
+          ]
+        : []
+    );
     notify({
       type: 'error',
-      title: 'Could Not Send Enquiry',
-      message: 'Please check your internet connection or contact Fitness Point directly at Masani Bypass Link Road, Mathura.',
+      title: 'Direct Send Failed — Fallback Ready',
+      message: 'Click "Send via Gmail Web" below the form to send your enquiry immediately.',
       save: true,
-      desktop: false
+      desktop: false,
+      duration: 6500
     });
   } finally {
     submitBtn.disabled = false;
+    if (submitSpan) submitSpan.textContent = originalLabel;
   }
 });
 
@@ -1001,4 +1233,74 @@ if (!loadJSON(STORAGE_KEYS.welcomed, false)) {
     });
     saveJSON(STORAGE_KEYS.welcomed, true);
   }, 1200);
+}
+
+/* ==========================================================================
+   PWA Service Worker & Install App Prompt
+   ========================================================================== */
+const installAppBtn = document.getElementById('installAppBtn');
+
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+if (installAppBtn && isStandaloneMode()) {
+  installAppBtn.classList.add('hidden');
+}
+
+if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then(reg => {
+        swRegistration = reg;
+      })
+      .catch(() => {
+        // Service worker registration skipped or unavailable
+      });
+  });
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installAppBtn) installAppBtn.classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppBtn) installAppBtn.classList.add('hidden');
+  notify({
+    type: 'success',
+    title: 'Fitness Point App Installed!',
+    message: 'You can now launch Fitness Point directly from your home screen.',
+    save: true,
+    desktop: false
+  });
+});
+
+if (installAppBtn) {
+  installAppBtn.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice.outcome === 'accepted') {
+        installAppBtn.classList.add('hidden');
+      }
+      return;
+    }
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    notify({
+      type: 'info',
+      title: 'Install Fitness Point App',
+      message: isIOS
+        ? 'Tap the Share button in Safari, then choose "Add to Home Screen".'
+        : 'Open this site via GitHub Pages (HTTPS) in Chrome, then tap menu (⋮) → "Install app" or "Add to Home screen".',
+      save: true,
+      desktop: false,
+      duration: 6500
+    });
+  });
 }
